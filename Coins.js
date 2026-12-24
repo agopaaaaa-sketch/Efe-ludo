@@ -2,9 +2,15 @@ const CoinStore = {
   KEY: "efe_ludo_coins",
   ITEMS_KEY: "efe_ludo_items",
 
+  render() {
+    const el = document.getElementById("coin-display");
+    if (el) el.textContent = "🟡 " + this.getCoins();
+  },
+
   getCoins() {
     const val = localStorage.getItem(this.KEY);
-    return val === null ? 100 : Number(val);
+    const parsed = Number(val);
+    return isNaN(parsed) || val === null ? 100 : Math.max(0, parsed);
   },
 
   setCoins(amount) {
@@ -42,19 +48,16 @@ const CoinStore = {
     items.push(id);
     localStorage.setItem(this.ITEMS_KEY, JSON.stringify(items));
     return true;
-  },
-
-  render() {
-    const el = document.getElementById("coin-display");
-    if (el) el.textContent = "🟡 " + this.getCoins();
   }
 };
 
 window.addEventListener("DOMContentLoaded", () => {
   CoinStore.render();
   const modal = document.getElementById("shop-modal");
-  document.getElementById("open-shop-btn").onclick = () => (modal.style.display = "block");
-  document.getElementById("close-shop-btn").onclick = () => (modal.style.display = "none");
+  if (modal) {
+    document.getElementById("open-shop-btn").onclick = () => (modal.style.display = "block");
+    document.getElementById("close-shop-btn").onclick = () => (modal.style.display = "none");
+  }
   document.getElementById("daily-btn").onclick = () => {
     CoinStore.addCoins(50);
     alert("+50 coin hesabına eklendi!");
