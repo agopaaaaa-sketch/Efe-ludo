@@ -1,11 +1,69 @@
-​<![CDATA[/* Efe Ludo - style.css */
-​{
-box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1e3c72, #2a5298); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
-.container { text-align: center; background: rgba(255, 255, 255, 0.1); padding: 30px; border-radius: 15px; backdrop-filter: blur(10px); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
-h1 { margin-bottom: 20px; font-size: 2.5rem; letter-spacing: 2px; }
-.ludo-board { display: grid; grid-template-columns: repeat(15, 30px); grid-template-rows: repeat(15, 30px); gap: 1px; background-color: #333; border: 4px solid #fff; border-radius: 8px; margin: 20px auto; }
-.cell { background-color: #fff; }
-.cell.red { background-color: #ff4d4d; } .cell.green { background-color: #2ecc71; } .cell.yellow { background-color: #f1c40f; } .cell.blue { background-color: #3498db; }
-.btn { background-color: #e74c3c; color: white; border: none; padding: 12px 24px; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; transition: background 0.3s ease; margin-top: 15px; }
-.btn:hover { background-color: c0392b; }]]>
+/* Efe Ludo - style.css */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.container {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 30px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+h1 {
+  margin-bottom: 20px;
+  font-size: 2.5rem;
+  letter-spacing: 2px;
+}
+
+.ludo-board {
+  display: grid;
+  grid-template-columns: repeat(15, 30px);
+  gap: 1px;
+  background-color: #333;
+  border: 4px solid #fff;
+  border-radius: 8px;
+  margin: 20px auto;
+}
+
+.cell {
+  background-color: #fff;
+}
+
+.cell.red { background-color: #ff4d4d; }
+.cell.green { background-color: #2ecc71; }
+.cell.yellow { background-color: #f1c40f; }
+.cell.blue { background-color: #3498db; }
+
+.btn {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  margin-top: 20px;
+}
+
+.btn:hover {
+  background-color: #c0392b;
+}
