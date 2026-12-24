@@ -94,7 +94,6 @@ function moveToken(player) {
     state.pos[player] = nextPos;
   }
 
-  // Bitiş kontrolü
   if (state.pos[player] === PATH.length - 1) {
     state.gameOver = true;
     const statusEl = document.getElementById("status-msg");
