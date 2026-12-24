@@ -1,51 +1,67 @@
 const CoinStore = {
   KEY: "efe_ludo_coins",
   ITEMS_KEY: "efe_ludo_items",
+
   getCoins() {
     const val = localStorage.getItem(this.KEY);
     return val === null ? 100 : Number(val);
   },
+
   setCoins(amount) {
     localStorage.setItem(this.KEY, String(Math.max(0, amount)));
     this.render();
   },
+
   addCoins(amount) {
     this.setCoins(this.getCoins() + amount);
   },
+
   spendCoins(cost) {
     const current = this.getCoins();
-    if (current &lt; cost) return false;
+    if (current < cost) return false;
     this.setCoins(current - cost);
     return true;
   },
+
   getItems() {
-    try { return JSON.parse(localStorage.getItem(this.ITEMS_KEY) || "[]"); }
-    catch { return []; }
+    try {
+      const items = localStorage.getItem(this.ITEMS_KEY);
+      return items ? JSON.parse(items) : [];
+    } catch {
+      return [];
+    }
   },
+
   buyItem(id, cost) {
-    if (!this.spendCoins(cost)) return false;
     const items = this.getItems();
-    if (!items.includes(id)) items.push(id);
+    if (items.includes(id)) {
+      alert("Bu eşyaya zaten sahipsin!");
+      return false;
+    }
+    if (!this.spendCoins(cost)) return false;
+    items.push(id);
     localStorage.setItem(this.ITEMS_KEY, JSON.stringify(items));
     return true;
   },
+
   render() {
     const el = document.getElementById("coin-display");
-    if (el) el.textContent = "🪙 " + this.getCoins();
+    if (el) el.textContent = "🟡 " + this.getCoins();
   }
 };
 
-window.addEventListener("DOMContentLoaded", () =&gt; {
+window.addEventListener("DOMContentLoaded", () => {
   CoinStore.render();
   const modal = document.getElementById("shop-modal");
-  document.getElementById("shop-btn").onclick = () =&gt; modal.classList.remove("hidden");
-  document.getElementById("close-shop").onclick = () =&gt; modal.classList.add("hidden");
-  document.getElementById("daily-btn").onclick = () =&gt; {
+  document.getElementById("open-shop-btn").onclick = () => (modal.style.display = "block");
+  document.getElementById("close-shop-btn").onclick = () => (modal.style.display = "none");
+  document.getElementById("daily-btn").onclick = () => {
     CoinStore.addCoins(50);
     alert("+50 coin hesabına eklendi!");
   };
-  document.querySelectorAll("[data-buy]").forEach((btn) =&gt; {
-    btn.onclick = () =&gt; {
+
+  document.querySelectorAll("[data-buy]").forEach(btn => {
+    btn.onclick = () => {
       const id = btn.dataset.buy;
       const cost = Number(btn.dataset.cost);
       if (CoinStore.buyItem(id, cost)) {
