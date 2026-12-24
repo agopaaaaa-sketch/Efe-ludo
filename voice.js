@@ -11,9 +11,9 @@ const VoiceChat = {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       this.peer = new RTCPeerConnection();
-      this.stream.getTracks().forEach((t) =&gt; this.peer.addTrack(t, this.stream));
+      this.stream.getTracks().forEach((t) => this.peer.addTrack(t, this.stream));
       this.active = true;
-      btn.textContent = "🎤 Açık";
+      btn.textContent = "🔊 Açık";
     } catch (err) {
       alert("Mikrofon izni alınamadı: " + err.message);
     }
@@ -21,7 +21,7 @@ const VoiceChat = {
 
   stop(btn) {
     if (this.stream) {
-      this.stream.getTracks().forEach((t) =&gt; t.stop());
+      this.stream.getTracks().forEach((t) => t.stop());
       this.stream = null;
     }
     if (this.peer) {
@@ -29,11 +29,13 @@ const VoiceChat = {
       this.peer = null;
     }
     this.active = false;
-    btn.textContent = "🎤 Kapalı";
+    btn.textContent = "🎙️ Kapalı";
   }
 };
 
-window.addEventListener("DOMContentLoaded", () =&gt; {
+window.addEventListener("DOMContentLoaded", () => {
   const micBtn = document.getElementById("mic-btn");
-  if (micBtn) micBtn.onclick = () =&gt; VoiceChat.toggle(micBtn);
+  if (micBtn) {
+    micBtn.onclick = () => VoiceChat.toggle(micBtn);
+  }
 });
