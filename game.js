@@ -4,18 +4,37 @@ const PATH = [
   [4,6], [4,7], [4,8], [5,8], [6,8], [7,8], [8,8], [8,7], [8,6], [8,5], [8,4], [8,3], [7,3], [6,3], [5,3], [4,3], [4,4]
 ];
 
+const PLAYERS = ["red", "green", "yellow", "blue"];
+
 const state = {
-  turn: "red",
+  turnIndex: 0,
   dice: null,
-  pos: { red: -1, blue: -1 },
+  pos: { red: -1, green: -1, yellow: -1, blue: -1 },
   gameOver: false
 };
+
+function getTurnColor() {
+  return PLAYERS[state.turnIndex];
+}
 
 function updateTurnBanner() {
   const turnEl = document.getElementById("turn-banner");
   if (!turnEl) return;
-  turnEl.textContent = "Sıra: " + (state.turn === "red" ? "Kırmızı" : "Mavi");
-  turnEl.style.backgroundColor = state.turn === "red" ? "#ff4757" : "#2ed573";
+  const color = getTurnColor();
+  const colorNames = {
+    red: "Kırmızı",
+    green: "Yeşil",
+    yellow: "Sarı",
+    blue: "Mavi"
+  };
+  const colorCodes = {
+    red: "#ff4757",
+    green: "#2ed573",
+    yellow: "#ecca1e",
+    blue: "#1e90ff"
+  };
+  turnEl.textContent = "Sıra: " + colorNames[color];
+  turnEl.style.backgroundColor = colorCodes[color];
 }
 
 function drawBoard() {
@@ -27,29 +46,28 @@ function drawBoard() {
       const cell = document.createElement("div");
       cell.className = "cell";
 
-      if (r === 1 && c === 1) cell.classList.add("red");
-      if (r === 7 && c === 7) cell.classList.add("blue");
+      if (r === 1 && c === 1) cell.classList.add("red-base");
+      if (r === 1 && c === 7) cell.classList.add("green-base");
+      if (r === 7 && c === 7) cell.classList.add("blue-base");
+      if (r === 7 && c === 1) cell.classList.add("yellow-base");
       if (r === 4 && c === 4) {
         cell.classList.add("center");
         cell.textContent = "★";
       }
 
-      const redPos = PATH[state.pos.red];
-      const bluePos = PATH[state.pos.blue];
-
-      if (redPos && redPos[0] === r && redPos[1] === c) {
-        const token = document.createElement("div");
-        token.className = "token red";
-        token.onclick = () => moveToken("red");
-        cell.appendChild(token);
-      }
-
-      if (bluePos && bluePos[0] === r && bluePos[1] === c) {
-        const token = document.createElement("div");
-        token.className = "token blue";
-        token.onclick = () => moveToken("blue");
-        cell.appendChild(token);
-      }
+      PLAYERS.forEach(color => {
+        const posIndex = state.pos[color];
+        const pos = PATH[posIndex];
+        if (pos && pos[0] === r && pos[1] === c) {
+          const token = document.createElement("div");
+          token.className = "token " + color;
+          if (color === getTurnColor()) {
+            token.classList.add("active");
+          }
+          token.onclick = () => moveToken(color);
+          cell.appendChild(token);
+        }
+      });
 
       boardEl.appendChild(cell);
     }
@@ -58,7 +76,7 @@ function drawBoard() {
 }
 
 function moveToken(player) {
-  if (state.gameOver || player !== state.turn) return;
+  if (state.gameOver || player !== getTurnColor()) return;
   const currentPos = state.pos[player];
   const steps = state.dice;
 
@@ -75,25 +93,36 @@ function moveToken(player) {
     }
     state.pos[player] = nextPos;
   }
-  state.turn = state.turn === "red" ? "blue" : "red";
+
+  // Bitiş kontrolü
+  if (state.pos[player] === PATH.length - 1) {
+    state.gameOver = true;
+    const statusEl = document.getElementById("status-msg");
+    if (statusEl) statusEl.textContent = player.toUpperCase() + " kazandı!";
+    drawBoard();
+    return;
+  }
+
+  state.turnIndex = (state.turnIndex + 1) % PLAYERS.length;
   state.dice = null;
   drawBoard();
 }
 
 function rollDice() {
-  if (state.gameOver) return;
-  state.dice = Math.floor(Math.random() * 6) + 1;
+  if (state.gameOver || state.dice !== null) return;
+  const val = Math.floor(Math.random() * 6) + 1;
+  state.dice = val;
   const statusEl = document.getElementById("status-msg");
-  if (statusEl) statusEl.textContent = "Zar: " + state.dice;
+  if (statusEl) statusEl.textContent = "Zar: " + val;
 }
 
 function resetGame() {
-  state.pos = { red: -1, blue: -1 };
-  state.turn = "red";
+  state.pos = { red: -1, green: -1, yellow: -1, blue: -1 };
+  state.turnIndex = 0;
   state.dice = null;
   state.gameOver = false;
   const statusEl = document.getElementById("status-msg");
-  if (statusEl) statusEl.textContent = "Oyuna başla";
+  if (statusEl) statusEl.textContent = "Yeni oyun başladı. Zar at!";
   drawBoard();
 }
 
