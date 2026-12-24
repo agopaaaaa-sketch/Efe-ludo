@@ -1,7 +1,7 @@
 const PATH = [
   [4,0], [4,1], [4,2], [4,3], [3,3], [2,3], [1,3], [0,3],
   [0,4], [0,5], [1,5], [2,5], [3,5], [4,5], [4,6], [4,7],
-  [4,8], [5,8], [6,8], [6,7], [6,6], [6,5], [7,5], [8,5],
+  [4,8], [5,8], [6,8], [7,8], [8,8], [8,7], [8,6], [8,5],
   [8,4], [8,3], [7,3], [6,3], [5,3], [4,3], [4,4]
 ];
 
@@ -19,6 +19,11 @@ const statusEl = document.getElementById("status-msg");
 const rollBtn = document.getElementById("roll-btn");
 const resetBtn = document.getElementById("reset-btn");
 
+function updateTurnBanner() {
+  turnEl.textContent = "Sıra: " + (state.turn === "red" ? "Kırmızı" : "Mavi");
+  turnEl.style.backgroundColor = state.turn === "red" ? "#ff4757" : "#2ed573";
+}
+
 function drawBoard() {
   boardEl.innerHTML = "";
   for (let r = 0; r < 9; r++) {
@@ -27,36 +32,35 @@ function drawBoard() {
       cell.className = "cell";
 
       if (PATH.some(([pr, pc]) => pr === r && pc === c)) {
-        if (r === 1 && c === 1) cell.classList.add("center");
-        if (r === 7 && c === 7) cell.classList.add("center");
-        if (r === 4 && c === 4) {
-          cell.classList.add("center");
-          cell.textContent = "★";
-        }
+        if (r === 1 && c === 1) cell.classList.add("base-red");
+        if (r === 7 && c === 7) cell.classList.add("base-blue");
+      }
+      if (r === 4 && c === 4) {
+        cell.classList.add("center");
+        cell.textContent = "⭐";
       }
 
-      const redCoord = state.pos.red === -1 ? null : PATH[state.pos.red];
-      const blueCoord = state.pos.blue === -1 ? null : PATH[state.pos.blue];
+      const redPos = PATH[state.pos.red];
+      const bluePos = PATH[state.pos.blue];
 
-      if (redCoord && redCoord[0] === r && redCoord[1] === c) {
-        const t = document.createElement("div");
-        t.className = "token red " + (state.turn === "red" ? "active" : "");
-        t.onclick = () => moveToken("red");
-        cell.appendChild(t);
+      if (redPos && redPos[0] === r && redPos[1] === c) {
+        const token = document.createElement("div");
+        token.className = "token red " + (state.turn === "red" ? "active" : "");
+        token.onclick = () => moveToken("red");
+        cell.appendChild(token);
       }
 
-      if (blueCoord && blueCoord[0] === r && blueCoord[1] === c) {
-        const t = document.createElement("div");
-        t.className = "token blue " + (state.turn === "blue" ? "active" : "");
-        t.onclick = () => moveToken("blue");
-        cell.appendChild(t);
+      if (bluePos && bluePos[0] === r && bluePos[1] === c) {
+        const token = document.createElement("div");
+        token.className = "token blue " + (state.turn === "blue" ? "active" : "");
+        token.onclick = () => moveToken("blue");
+        cell.appendChild(token);
       }
 
       boardEl.appendChild(cell);
     }
   }
-  turnEl.textContent = "Sıra: " + (state.turn === "red" ? "Kırmızı" : "Mavi");
-  turnEl.style.background = state.turn === "red" ? "#dc2626" : "#2563eb";
+  updateTurnBanner();
 }
 
 function rollDice() {
@@ -65,48 +69,76 @@ function rollDice() {
   state.dice = val;
   diceEl.textContent = String(val);
 
-  if (state.pos[state.turn] === -1 && val !== 6) {
-    statusEl.textContent = val + " geldi! Çıkmak için 6 lazım, sıra geçti.";
-    setTimeout(nextTurn, 700);
+  const currentPos = state.pos[state.turn];
+  if (currentPos === -1 && val !== 6) {
+    statusEl.textContent = val + " geldi! Oyuna başlamak için 6 atmalısın.";
+    setTimeout(() => {
+      state.dice = null;
+      diceEl.textContent = "?";
+      nextTurn();
+    }, 1500);
   } else {
-    statusEl.textContent = val + " geldi! Taşına tıkla.";
+    statusEl.textContent = val + " geldi! Taşını seç ve ilerlet.";
   }
-  drawBoard();
 }
 
 function moveToken(player) {
-  if (state.gameOver || player !== state.turn) return;
-  if (state.pos[player] === -1) {
-    if (state.dice !== 6) return;
-    state.pos[player] = 0;
+  if (state.gameOver || player !== state.turn || state.dice === null) return;
+
+  const currentPos = state.pos[player];
+  const steps = state.dice;
+
+  if (currentPos === -1) {
+    if (steps === 6) {
+      state.pos[player] = 0;
+    } else {
+      return;
+    }
   } else {
-    state.pos[player] = Math.min(PATH.length - 1, state.pos[player] + state.dice);
+    const nextPos = currentPos + steps;
+    if (nextPos >= PATH.length) {
+      statusEl.textContent = "Hedefe ulaşmak için tam sayı atmalısın!";
+      return;
+    }
+    state.pos[player] = nextPos;
   }
 
+  // Rakip yeme kontrolü
+  const opponent = player === "red" ? "blue" : "red";
+  if (state.pos[player] !== -1 && state.pos[player] === state.pos[opponent]) {
+    state.pos[opponent] = -1;
+    statusEl.textContent = player.toUpperCase() + " oyuncusu rakibini yedi!";
+  }
+
+  // Bitiş kontrolü
   if (state.pos[player] === PATH.length - 1) {
     state.gameOver = true;
-    statusEl.textContent = (player === "red" ? "Kırmızı" : "Mavi") + " kazandı!";
-    if (window.CoinStore) CoinStore.addCoins(200);
+    statusEl.textContent = "🎉 " + player.toUpperCase() + " kazandı!";
+    if (window.CoinStore) {
+      CoinStore.addCoins(50);
+    }
     drawBoard();
     return;
   }
 
   const rolledSix = state.dice === 6;
   state.dice = null;
+  diceEl.textContent = "?";
 
-  if (!rolledSix) {
-    nextTurn();
+  if (rolledSix) {
+    statusEl.textContent = "6 attın! Tekrar zar atma hakkı.";
   } else {
-    statusEl.textContent = "6 attın! Tekrar zar at.";
-    drawBoard();
+    nextTurn();
   }
+
+  drawBoard();
 }
 
 function nextTurn() {
-  state.dice = null;
   state.turn = state.turn === "red" ? "blue" : "red";
-  statusEl.textContent = "Sıra " + (state.turn === "red" ? "Kırmızıta";
-  drawBoard();
+  state.dice = null;
+  diceEl.textContent = "?";
+  updateTurnBanner();
 }
 
 function resetGame() {
@@ -115,11 +147,11 @@ function resetGame() {
   state.pos = { red: -1, blue: -1 };
   state.gameOver = false;
   diceEl.textContent = "?";
-  statusEl.textContent = "Yeni oyun başladı. Zar at.";
+  statusEl.textContent = "Yeni oyun başladı. Zar at!";
   drawBoard();
 }
 
 rollBtn.onclick = rollDice;
 resetBtn.onclick = resetGame;
-drawBoard();
 
+drawBoard();
